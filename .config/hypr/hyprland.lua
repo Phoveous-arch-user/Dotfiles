@@ -265,23 +265,21 @@ hl.device({
     name        = "epic-mouse-v1",
     sensitivity = -0.5,
 })
-
-
 ---------------------
 ---- KEYBINDINGS ----
 ---------------------
 
 local mainMod    = "SUPER"
-local browser    = "brave"
+local browser    = "zen-browser"
 local vpnClient  = "protonvpn-app"
-local spotify = "brave --new-window https://open.spotify.com" 
+local spotify = "spotify-launcher" 
 
 -- (top of file) update these two existing variables:
 local fileManager = "nemo"
 local menu         = "walker"
 
 -- GENERAL --
-hl.bind(mainMod .. " + B", hl.dsp.exec_cmd(browser))                -- Brave Browser
+hl.bind(mainMod .. " + B", hl.dsp.exec_cmd(browser))                -- Zen Browser
 hl.bind(mainMod .. " + F", hl.dsp.exec_cmd("~/.config/hypr/scripts/toggle-fullscreen-safe.sh"))  -- fullscreen toggle (blocked for games)
 hl.bind(mainMod .. " + Q", hl.dsp.window.close())                   -- close app
 hl.bind(mainMod .. " + T", hl.dsp.exec_cmd(terminal))                -- kitty
@@ -405,4 +403,15 @@ hl.window_rule({
     name = "spindle-fullscreen",
     match = { class = "^(spindle\\.exe)$" },
     fullscreen = true,
+
+})
+
+-- If calling via os.execute:
+os.execute([[hyprctl eval 'windowrule { name = spotify-menu-fix; match:class = ^([Ss]potify)$; match:float = true; no_blur = on; no_shadow = on; }']])
+
+hl.window_rule({
+  name = "xwayland-popup-fix",
+  match = { class = "^$", title = "^$", float = true },
+  no_blur = true,
+  no_shadow = true,
 })
