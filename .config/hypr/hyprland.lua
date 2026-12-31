@@ -48,7 +48,7 @@ hl.on("hyprland.start", function ()
   hl.exec_cmd("awww-daemon")
 end)
 hl.on("hyprland.start", function ()
-  hl.exec_cmd("waybar")
+  hl.exec_cmd("qs")
 end)
 
 -------------------------------
@@ -279,6 +279,7 @@ local fileManager = "nemo"
 local menu         = "walker"
 
 -- GENERAL --
+hl.bind("Menu", hl.dsp.exec_cmd(os.getenv("HOME") .. "/.config/hypr/scripts/toggle-cc.sh"))  -- toggle Quickshell
 hl.bind(mainMod .. " + B", hl.dsp.exec_cmd(browser))                -- Zen Browser
 hl.bind(mainMod .. " + F", hl.dsp.exec_cmd("~/.config/hypr/scripts/toggle-fullscreen-safe.sh"))  -- fullscreen toggle (blocked for games)
 hl.bind(mainMod .. " + Q", hl.dsp.window.close())                   -- close app
@@ -286,6 +287,7 @@ hl.bind(mainMod .. " + T", hl.dsp.exec_cmd(terminal))                -- kitty
 hl.bind(mainMod .. " + SPACE", hl.dsp.exec_cmd(menu))                -- Walker app launcher
 hl.bind(mainMod .. " + H", hl.dsp.window.cycle_next())               -- shift focus to next window
 hl.bind(mainMod .. " + P", hl.dsp.exec_cmd(vpnClient))               -- ProtonVPN GUI
+hl.bind(mainMod .. " + C", hl.dsp.exec_cmd("~/.local/bin/cliphist-wofi"))          -- clipboard picker
 hl.bind(mainMod .. " + D", hl.dsp.exec_cmd(fileManager))             -- Nemo
 hl.bind(mainMod .. " + V", hl.dsp.window.float({ action = "toggle" }))
 hl.bind(mainMod .. " + J", hl.dsp.layout("togglesplit"))             -- dwindle only
@@ -377,6 +379,13 @@ hl.window_rule({
 --     no_anim = true,
 -- })
 -- overlayLayerRule:set_enabled(false)
+
+hl.layer_rule({
+name = "quickshell-frost",
+match = { namespace = "^quickshell$" },
+blur = true,
+ignore_alpha = 0.2,
+})
 
 -- Hyprland-run windowrule
 hl.window_rule({

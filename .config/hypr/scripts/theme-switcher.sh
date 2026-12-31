@@ -45,7 +45,7 @@ apply_theme() {
     save_theme_wallpaper "$name" "$img"
     reload_apps
 
-    ensure_preview "$name" >/dev/null 2>&1
+    ensure_preview "$name" >/dev/null 2>&1 &
     log "Theme '$name' applied (mode=$mode scheme=${SCHEME:-scheme-tonal-spot} accent=${ACCENT:-auto})"
 }
 

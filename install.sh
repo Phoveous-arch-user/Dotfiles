@@ -65,6 +65,8 @@ link "$REPO/.config/ml4w"      "$HOME/.config/ml4w"
 
 echo "==> Restoring SwayNC"
 link "$REPO/.config/swaync"    "$HOME/.config/swaync"
+echo "==> Restoring Quickshell"
+link "$REPO/.config/quickshell" "$HOME/.config/quickshell"
 
 echo "==> Restoring matugen templates (used by the theme switcher)"
 link "$REPO/matugen"           "$HOME/.config/matugen"

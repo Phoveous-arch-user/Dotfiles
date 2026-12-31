@@ -97,7 +97,7 @@ set_gtk_mode() {
 set_wallpaper() {
     local img="$1"
     has awww || { log "awww not found — skipping wallpaper"; return 1; }
-    local args="--transition-type $TRANSITION"
+    local args="--transition-type $TRANSITION --transition-duration 0.7 --transition-fps 60"
     local minor patch
     read -r minor patch <<< "$(awww --version 2>/dev/null | awk -F. '{print $2 " " $3}')"
     if [ -n "$minor" ] && [ -n "$patch" ] && { [ "$minor" -gt 12 ] || { [ "$minor" -eq 12 ] && [ "$patch" -gt 0 ]; }; }; then
@@ -114,7 +114,7 @@ generate_variants() {
     local img="$1"
     mkdir -p "$CACHE_DIR" "$ROFI_BG_DIR"
     if has magick; then
-        magick "$img" -resize 75% -blur "$BLUR" "$BLURRED_WALL" 2>/dev/null
+        magick "$img" -resize 960x -blur 0x10 "$BLURRED_WALL" 2>/dev/null
         magick "$img" -gravity Center -extent 1:1 "$SQUARE_WALL" 2>/dev/null
     else
         cp "$img" "$BLURRED_WALL" 2>/dev/null
@@ -157,14 +157,8 @@ apply_clock_override() {
 # Reload running apps
 # ---------------------------------------------------------------
 reload_apps() {
-    if has waybar; then
-        if pgrep -x waybar >/dev/null 2>&1; then
-            killall waybar 2>/dev/null || true
-            sleep 0.4
-        fi
-        nohup waybar -c "$HOME/.config/waybar/config.jsonc" -s "$HOME/.config/waybar/style.css" >/dev/null 2>&1 &
-        disown
-        log "Waybar reloaded"
+    if has qs && ! pgrep -x "qs|quickshell" >/dev/null 2>&1; then
+        qs -d >/dev/null 2>&1
     fi
     if has swaync-client && pgrep -x swaync >/dev/null 2>&1; then
         swaync-client -rs 2>/dev/null || true
@@ -177,7 +171,7 @@ reload_apps() {
         pywalfox update 2>/dev/null || true
     fi
     if has hyprctl; then
-        hyprctl reload >/dev/null 2>&1
+        : hyprctl reload >/dev/null 2>&1
     fi
 }
 
@@ -323,4 +317,25 @@ themes_sorted() {
 
 current_theme() {
     [ -f "$CURRENT_FILE" ] && cat "$CURRENT_FILE"
+}
+
+# faster-themes: don't make the theme wait for image processing
+eval "_slow_$(declare -f generate_variants)"
+generate_variants() {
+    ( _slow_generate_variants "$1" ) >/dev/null 2>&1 &
+    disown
+}
+
+# smooth-transition: let awww finish animating before the heavy work
+eval "_now_$(declare -f set_wallpaper)"
+set_wallpaper() {
+    _now_set_wallpaper "$@" || return
+    sleep 0.8
+}
+
+# live-borders: update border colours without a full Hyprland reload
+eval "_base_$(declare -f reload_apps)"
+reload_apps() {
+    _base_reload_apps
+    hyprctl eval 'dofile(os.getenv("HOME").."/.config/hypr/colors.lua"); hl.config({general={col={active_border={colors={primary,tertiary},angle=45}, inactive_border=surface_variant}}})' >/dev/null 2>&1
 }

@@ -43,7 +43,6 @@ mainbox {
     orientation:                 horizontal;
     children:                    [ "listbox" ];
     background-color:            transparent;
-    background-image:            @current-image;
 }
 
 inputbar {
@@ -151,3 +150,11 @@ element-text {
     background-color:            transparent;
     text-color:                  inherit;
 }
+
+window { background-color: @surface; }
+inputbar { background-color: @surface-container-high; }
+element selected.normal { background-color: @primary-container; text-color: @on-primary-container; }
+
+/* tinted frosted glass */
+mainbox { background-image: @current-image; }
+listbox { background-color: rgba(0, 0, 0, 0.65); }
