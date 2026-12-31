@@ -101,4 +101,5 @@ else
 fi
 
 echo
+bash "$REPO/install-extras.sh" || echo "Some extras failed, run ./install-extras.sh again"
 echo "Done. Log out and back in for changes to take effect."
